@@ -1,0 +1,73 @@
+package com.example.myapplication.di
+
+import android.content.Context
+import androidx.room.Room
+import com.arkivanov.decompose.ComponentContext
+import com.example.myapplication.data.datasource.AnimeRemoteDataSource
+import com.example.myapplication.data.datasource.ShikimoriDataSourceImpl
+import com.example.myapplication.data.network.ShikimoriApiClient
+import com.example.myapplication.data.repository.AnimeRepositoryImpl
+import com.example.myapplication.data.room.AppDatabase
+import com.example.myapplication.domain.repository.AnimeRepository
+import com.example.myapplication.presentation.animelist.AnimeListViewModel
+import com.example.myapplication.presentation.animelist.AnimeListViewModelImpl
+import com.example.myapplication.presentation.root.RootComponent
+import com.example.myapplication.presentation.root.RootComponentImpl
+import com.example.myapplication.presentation.tabs.MainTabsComponent
+import com.example.myapplication.presentation.tabs.MainTabsComponentImpl
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
+
+object DiModules {
+    val dbModule = module {
+        single<AppDatabase> {
+            val context: Context = androidContext()
+
+            Room.databaseBuilder<AppDatabase>(
+                context = context, name = "anime_player.db"
+            ).build()
+        }
+        single { get<AppDatabase>().genreDao() }
+    }
+
+    val networkModule = module {
+        single {
+            HttpClient(OkHttp) {
+                install(ContentNegotiation) {
+                    json(Json {
+                        ignoreUnknownKeys = true
+                        prettyPrint = true
+                        isLenient = true
+                    })
+                }
+            }
+        }
+        single { ShikimoriApiClient(get()) }
+        single<AnimeRemoteDataSource> { ShikimoriDataSourceImpl(get()) }
+    }
+
+    val domainModule = module {
+        single<AnimeRepository> { AnimeRepositoryImpl(get(), get()) }
+    }
+
+    val presentationModule = module {
+        factory<RootComponent> { (context: ComponentContext) ->
+            RootComponentImpl(componentContext = context)
+        }
+
+        factory<MainTabsComponent> { (context: ComponentContext) ->
+            MainTabsComponentImpl(componentContext = context)
+        }
+
+        factory<AnimeListViewModel> { (context: ComponentContext) ->
+            AnimeListViewModelImpl(componentContext = context, animeRepository = get())
+        }
+    }
+
+    val appModules = listOf(dbModule, networkModule, domainModule, presentationModule)
+}

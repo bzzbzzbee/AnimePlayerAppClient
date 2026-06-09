@@ -20,6 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
+import coil3.ImageLoader
+import com.arkivanov.decompose.defaultComponentContext
+import com.example.myapplication.presentation.root.RootComponent
+import com.example.myapplication.ui.RootContent
+import com.example.myapplication.ui.list.AnimeCardPreview
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,17 +36,18 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import org.jsoup.Jsoup
+import org.koin.android.ext.android.get
+import org.koin.core.parameter.parametersOf
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        val rootContext = defaultComponentContext()
+        val rootComponent = get<RootComponent> { parametersOf(rootContext) }
+
         setContent {
-            MyApplicationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting("", modifier = Modifier.padding(innerPadding))
-                }
-            }
+            RootContent(component = rootComponent)
         }
     }
 }
