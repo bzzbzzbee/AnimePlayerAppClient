@@ -1,4 +1,4 @@
-package com.example.myapplication.presentation.tabs
+package com.example.myapplication.presentation.animelist
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -9,10 +9,13 @@ import com.arkivanov.decompose.router.stack.popTo
 import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel
-import com.example.myapplication.presentation.animelist.AnimeListViewModel
+import com.example.myapplication.presentation.animelist.CatalogComponent.Child.Auth
+import com.example.myapplication.presentation.animelist.CatalogComponent.Child.Details
+import com.example.myapplication.presentation.auth.AuthViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
+import java.util.UUID
 
 class CatalogComponentImpl(
     componentContext: ComponentContext
@@ -31,10 +34,13 @@ class CatalogComponentImpl(
     fun openAnimeDetails(animeId: Int) {
         navigation.push(
             CatalogComponent.Config.Details(
-                animeId = animeId,
-                uniqueId = java.util.UUID.randomUUID().toString()
+                animeId = animeId, uniqueId = UUID.randomUUID().toString()
             )
         )
+    }
+
+    fun openAuthScreen() {
+        navigation.push(CatalogComponent.Config.Auth)
     }
 
     fun resetToRoot() {
@@ -56,7 +62,14 @@ class CatalogComponentImpl(
                 val viewModel = get<AnimeDetailsViewModel> {
                     parametersOf(config.animeId, context, { navigation.pop() })
                 }
-                CatalogComponent.Child.Details(viewModel)
+                Details(viewModel)
+            }
+
+            is CatalogComponent.Config.Auth -> {
+                val authComponent = get<AuthViewModel> {
+                    parametersOf(context, { navigation.pop() })
+                }
+                Auth(authComponent)
             }
         }
     }

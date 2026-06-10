@@ -4,9 +4,7 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
-import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.example.myapplication.di.DiModules.appModules
-import io.ktor.client.HttpClient
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -32,6 +30,5 @@ class AnimeApp : Application() {
                 return myImageLoader
             }
         })
-
     }
 }

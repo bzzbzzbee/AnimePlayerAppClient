@@ -6,10 +6,10 @@ import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
-import com.example.myapplication.presentation.animelist.AnimeListViewModel
+import com.example.myapplication.presentation.animelist.CatalogComponentImpl
+import com.example.myapplication.presentation.auth.ProfileComponentImpl
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
-import org.koin.core.parameter.parametersOf
 
 
 class MainTabsComponentImpl(
@@ -35,9 +35,18 @@ class MainTabsComponentImpl(
         navigation.bringToFront(tab)
     }
 
-    private fun createTabChild(config: MainTabsComponent.TabConfig, context: ComponentContext): MainTabsComponent.TabChild {
+    private fun createTabChild(
+        config: MainTabsComponent.TabConfig,
+        context: ComponentContext
+    ): MainTabsComponent.TabChild {
         return when (config) {
-            MainTabsComponent.TabConfig.Profile -> MainTabsComponent.TabChild.Profile(Any())
+            MainTabsComponent.TabConfig.Profile -> {
+                val profileNav = ProfileComponentImpl(
+                    componentContext = context,
+                    authRepository = get()
+                )
+                MainTabsComponent.TabChild.Profile(profileNav)
+            }
 
             MainTabsComponent.TabConfig.Catalog -> {
                 val catalogComponent = CatalogComponentImpl(componentContext = context)

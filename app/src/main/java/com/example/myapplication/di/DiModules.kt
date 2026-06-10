@@ -7,12 +7,16 @@ import com.example.myapplication.data.datasource.AnimeRemoteDataSource
 import com.example.myapplication.data.datasource.ShikimoriDataSourceImpl
 import com.example.myapplication.data.network.ShikimoriApiClient
 import com.example.myapplication.data.repository.AnimeRepositoryImpl
+import com.example.myapplication.data.repository.AuthRepositoryImpl
 import com.example.myapplication.data.room.AppDatabase
 import com.example.myapplication.domain.repository.AnimeRepository
+import com.example.myapplication.domain.repository.AuthRepository
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModelImpl
 import com.example.myapplication.presentation.animelist.AnimeListViewModel
 import com.example.myapplication.presentation.animelist.AnimeListViewModelImpl
+import com.example.myapplication.presentation.auth.AuthViewModel
+import com.example.myapplication.presentation.auth.AuthViewModelImpl
 import com.example.myapplication.presentation.root.RootComponent
 import com.example.myapplication.presentation.root.RootComponentImpl
 import com.example.myapplication.presentation.tabs.MainTabsComponent
@@ -56,6 +60,7 @@ object DiModules {
 
     val domainModule = module {
         single<AnimeRepository> { AnimeRepositoryImpl(get(), get()) }
+        single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
     }
 
     val presentationModule = module {
@@ -75,7 +80,16 @@ object DiModules {
 
         factory<AnimeDetailsViewModel> { (animeId: Int, context: ComponentContext, onBackClick: () -> Unit) ->
             AnimeDetailsViewModelImpl(
-                animeId = animeId, componentContext = context, animeRepository = get()
+                animeId = animeId,
+                componentContext = context,
+                animeRepository = get(),
+                authRepository = get()
+            )
+        }
+
+        factory<AuthViewModel> { (context: ComponentContext, onFinished: () -> Unit) ->
+            AuthViewModelImpl(
+                context, get(), onFinished
             )
         }
     }

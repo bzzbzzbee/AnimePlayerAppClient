@@ -5,12 +5,15 @@ import com.example.myapplication.data.model.ShikimoriAnimeDto
 import com.example.myapplication.data.model.ShikimoriDetailsDto
 import com.example.myapplication.data.model.ShikimoriGenreDto
 import com.example.myapplication.data.model.ShikimoriRelatedDto
+import com.example.myapplication.data.model.ShikimoriTokenDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.Parameters
 
 class ShikimoriApiClient(private val httpClient: HttpClient) {
 
@@ -75,6 +78,24 @@ class ShikimoriApiClient(private val httpClient: HttpClient) {
             val rawJson = it.bodyAsText()
             Log.d("SHIKIMORI_DEBUG", "Статус ответа: ${it.status.value}")
             Log.d("SHIKIMORI_DEBUG", "Сырой JSON от сервера: $rawJson")
+        }.body()
+    }
+
+    suspend fun exchangeCodeForToken(code: String): ShikimoriTokenDto {
+        // Внимание: Перед запуском вам нужно будет зарегистрировать приложение
+        // в настройках вашего профиля Shikimori (раздел "Приложения")
+        // и вставить сюда полученные Client ID и Client Secret!
+        return httpClient.submitForm(
+            url = "$baseUrl/oauth/token", formParameters = Parameters.build {
+                append("grant_type", "authorization_code")
+                append("client_id", "ВАШ_CLIENT_ID_ИЗ_НАСТРОЕК_ШИКИМОРИ")
+                append("client_secret", "ВАШ_CLIENT_SECRET_ИЗ_НАСТРОЕК_ШИКИМОРИ")
+                append("code", code)
+                append(
+                    "redirect_uri", "urn:ietf:wg:oauth:2.0:oob"
+                ) // Стандартный редирект для WebView/Desktop приложений
+            }) {
+            header("User-Agent", "YummyAnimePlayerAppV1/1.0 (Android)")
         }.body()
     }
 }

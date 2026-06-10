@@ -29,21 +29,21 @@ private val CustomDarkColorScheme = darkColorScheme(
     primaryContainer = CyanPrimaryContainer,
     onPrimaryContainer = CyanOnPrimaryContainer,
 
-    background = DarkBackground,       // Основной фон (#1E1E1E)
+    secondaryContainer = CyanPrimary,
+    onSecondaryContainer = CyanOnPrimary,
+
+    background = DarkBackground,
     onBackground = MutedWhiteText,
 
-    surface = DarkSurface,             // Цвет карточек аниме (#2D2D2D)
+    surface = DarkSurface,
     onSurface = MutedWhiteText,
-
-    // 🚀 НОВОЕ: Настраиваем контейнеры для боковых меню и шторки фильтров
-    surfaceVariant = DarkSurfaceVariant, // Используется для панелей (#383838)
+    surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = MutedGrayText,
 
-    // Дополнительные роли Material 3 для глубокого серого цвета панелей
     surfaceContainer = DarkSurface,
     surfaceContainerLow = DarkBackground,
 
-    outline = DarkOutline,             // Границы полей ввода (#444444)
+    outline = DarkOutline,
     outlineVariant = DarkOutline
 )
 

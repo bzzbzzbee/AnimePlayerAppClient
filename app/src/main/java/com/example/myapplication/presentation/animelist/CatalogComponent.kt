@@ -1,10 +1,11 @@
-package com.example.myapplication.presentation.tabs
+package com.example.myapplication.presentation.animelist
 
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel
-import com.example.myapplication.presentation.animelist.AnimeListViewModel
+import com.example.myapplication.presentation.auth.AuthViewModel
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 interface CatalogComponent {
     val catalogStack: Value<ChildStack<*, Child>>
@@ -12,6 +13,7 @@ interface CatalogComponent {
     sealed interface Child {
         data class List(val viewModel: AnimeListViewModel) : Child
         data class Details(val viewModel: AnimeDetailsViewModel) : Child
+        data class Auth(val viewModel: AuthViewModel) : Child
     }
 
     @Serializable
@@ -19,6 +21,8 @@ interface CatalogComponent {
         @Serializable
         data object List : Config
         @Serializable
-        data class Details(val animeId: Int,  val uniqueId: String = java.util.UUID.randomUUID().toString()) : Config
+        data class Details(val animeId: Int,  val uniqueId: String = UUID.randomUUID().toString()) : Config
+        @Serializable
+        data object Auth : Config
     }
 }

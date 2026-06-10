@@ -4,6 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope // Родной скоуп корутин Decompose
 import com.example.myapplication.data.model.AppError
 import com.example.myapplication.domain.repository.AnimeRepository
+import com.example.myapplication.domain.repository.AuthRepository
 import com.example.myapplication.presentation.root.NavEvent
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 class AnimeDetailsViewModelImpl(
     private val animeId: Int,
     private val componentContext: ComponentContext,
-    private val animeRepository: AnimeRepository
+    private val animeRepository: AnimeRepository,
+    private val authRepository: AuthRepository
 ) : AnimeDetailsViewModel, ComponentContext by componentContext {
     private val scope = coroutineScope()
 
@@ -49,8 +51,13 @@ class AnimeDetailsViewModelImpl(
             }
 
             is AnimeDetailsViewModel.Intent.ChangeUserStatus -> {
-                _state.value = _state.value.copy(userListStatus = intent.status)
-                println("Статус аниме изменен на: ${intent.status}")
+                scope.launch {
+                    if (!authRepository.isAuthorized.value) {
+                        _navigationEvents.send(NavEvent.OpenAuthTab)
+                    } else {
+                        _state.value = _state.value.copy(userListStatus = intent.status)
+                    }
+                }
             }
 
             AnimeDetailsViewModel.Intent.ClickBack -> scope.launch {
