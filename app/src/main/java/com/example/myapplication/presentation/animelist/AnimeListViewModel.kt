@@ -2,10 +2,13 @@ package com.example.myapplication.presentation.animelist
 
 import com.example.myapplication.domain.model.Anime
 import com.example.myapplication.domain.model.Genre
+import com.example.myapplication.presentation.root.NavEvent
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface AnimeListViewModel {
     val state: StateFlow<State>
+    val navigationEvents: Flow<NavEvent>
     fun onIntent(intent: Intent)
 
     data class State(

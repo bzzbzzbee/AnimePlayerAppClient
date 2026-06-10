@@ -5,6 +5,8 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
+import com.example.myapplication.presentation.root.RootComponent.Child.Auth
+import com.example.myapplication.presentation.root.RootComponent.Child.MainTabs
 import com.example.myapplication.presentation.tabs.MainTabsComponent
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -24,14 +26,18 @@ class RootComponentImpl(
         childFactory = ::createChild
     )
 
-    private fun createChild(config: RootComponent.Config, context: ComponentContext): RootComponent.Child {
+    private fun createChild(
+        config: RootComponent.Config,
+        context: ComponentContext
+    ): RootComponent.Child {
         return when (config) {
             RootComponent.Config.Auth -> {
-                RootComponent.Child.Auth(Any())
+                Auth(Any())
             }
+
             RootComponent.Config.Main -> {
                 val tabsComponent = get<MainTabsComponent> { parametersOf(context) }
-                RootComponent.Child.MainTabs(tabsComponent)
+                MainTabs(tabsComponent)
             }
         }
     }

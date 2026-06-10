@@ -1,7 +1,9 @@
 package com.example.myapplication.domain.repository
 
 import com.example.myapplication.domain.model.Anime
+import com.example.myapplication.domain.model.AnimeDetails
 import com.example.myapplication.domain.model.Genre
+import com.example.myapplication.domain.model.RelatedAnime
 import kotlinx.coroutines.flow.Flow
 
 interface AnimeRepository {
@@ -17,5 +19,9 @@ interface AnimeRepository {
     ): Result<List<Anime>>
 
     suspend fun getCachedGenres(): Flow<List<Genre>>
+
     suspend fun syncGenres(): Result<Unit>
+
+    suspend fun getAnimeDetails(id: Int): Result<AnimeDetails>
+
 }

@@ -5,10 +5,14 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
 import com.example.myapplication.data.model.AppError
 import com.example.myapplication.domain.repository.AnimeRepository
+import com.example.myapplication.presentation.root.NavEvent
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class AnimeListViewModelImpl(
@@ -21,6 +25,9 @@ class AnimeListViewModelImpl(
 
     private val _state = MutableStateFlow(AnimeListViewModel.State())
     override val state: StateFlow<AnimeListViewModel.State> = _state.asStateFlow()
+    private val _navigationEvents = Channel<NavEvent>(Channel.BUFFERED)
+    override val navigationEvents: Flow<NavEvent> =
+        _navigationEvents.receiveAsFlow()
 
     init {
         scope.launch {
@@ -65,7 +72,9 @@ class AnimeListViewModelImpl(
             is AnimeListViewModel.Intent.ChangeYearTo -> _state.value =
                 _state.value.copy(yearTo = intent.year)
 
-            is AnimeListViewModel.Intent.ClickAnime -> println("ID: ${intent.animeId}")
+            is AnimeListViewModel.Intent.ClickAnime -> scope.launch {
+                _navigationEvents.send(NavEvent.OpenDetails(intent.animeId))
+            }
 
             AnimeListViewModel.Intent.ResetFilters -> {
                 _state.value = _state.value.copy(
@@ -115,26 +124,26 @@ class AnimeListViewModelImpl(
                 yearTo = currentState.yearTo,
                 order = currentState.selectedOrder
             ).onSuccess { newItems ->
-                    if (newItems.isEmpty()) {
-                        isPaginationEndReached = true
-                    } else {
-                        currentPage++
-                    }
-
-                    _state.value = _state.value.copy(
-                        isFirstPageLoading = false,
-                        isNextPageLoading = false,
-                        animeList = if (isRefresh) newItems else _state.value.animeList + newItems,
-                        error = null
-                    )
-                }.onFailure { exception ->
-                    val appError = exception as? AppError ?: AppError.Unknown("Сбой загрузки")
-                    _state.value = _state.value.copy(
-                        isFirstPageLoading = false,
-                        isNextPageLoading = false,
-                        error = appError.localizedMessageText
-                    )
+                if (newItems.isEmpty()) {
+                    isPaginationEndReached = true
+                } else {
+                    currentPage++
                 }
+
+                _state.value = _state.value.copy(
+                    isFirstPageLoading = false,
+                    isNextPageLoading = false,
+                    animeList = if (isRefresh) newItems else _state.value.animeList + newItems,
+                    error = null
+                )
+            }.onFailure { exception ->
+                val appError = exception as? AppError ?: AppError.Unknown("Сбой загрузки")
+                _state.value = _state.value.copy(
+                    isFirstPageLoading = false,
+                    isNextPageLoading = false,
+                    error = appError.localizedMessageText
+                )
+            }
         }
     }
 }
@@ -145,6 +154,8 @@ class FakeAnimeListViewModel(
 
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<AnimeListViewModel.State> = _state.asStateFlow()
+    override val navigationEvents: Flow<NavEvent>
+        get() = TODO("Not yet implemented")
 
     override fun onIntent(intent: AnimeListViewModel.Intent) {
         println("Превью поймало действие: $intent")

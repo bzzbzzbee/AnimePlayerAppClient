@@ -1,7 +1,9 @@
 package com.example.myapplication.data.datasource
 
 import com.example.myapplication.data.model.RemoteAnimeData
+import com.example.myapplication.data.model.RemoteAnimeDetails
 import com.example.myapplication.data.model.RemoteAnimeGenre
+import com.example.myapplication.data.model.RemoteRelatedAnime
 
 interface AnimeRemoteDataSource {
     suspend fun fetchAnimeList(
@@ -16,4 +18,7 @@ interface AnimeRemoteDataSource {
     ): List<RemoteAnimeData>
 
     suspend fun fetchAnimeGenres(): List<RemoteAnimeGenre>
+
+    suspend fun fetchAnimeDetails(id: Int): RemoteAnimeDetails
+    suspend fun fetchRelatedAnime(id: Int): List<RemoteRelatedAnime>
 }

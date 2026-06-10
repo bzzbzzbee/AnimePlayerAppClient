@@ -2,7 +2,9 @@ package com.example.myapplication.data.network
 
 import android.util.Log
 import com.example.myapplication.data.model.ShikimoriAnimeDto
+import com.example.myapplication.data.model.ShikimoriDetailsDto
 import com.example.myapplication.data.model.ShikimoriGenreDto
+import com.example.myapplication.data.model.ShikimoriRelatedDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -49,6 +51,26 @@ class ShikimoriApiClient(private val httpClient: HttpClient) {
     suspend fun getGenres(): List<ShikimoriGenreDto> {
         return httpClient.get("$baseUrl/api/genres") {
             header("User-Agent", "YummyAnimePlayerAppV1/1.0 (Android)")
+        }.also {
+            val rawJson = it.bodyAsText()
+            Log.d("SHIKIMORI_DEBUG", "Статус ответа: ${it.status.value}")
+            Log.d("SHIKIMORI_DEBUG", "Сырой JSON от сервера: $rawJson")
+        }.body()
+    }
+
+    suspend fun getAnimeDetails(id: Int): ShikimoriDetailsDto {
+        return httpClient.get("$baseUrl/api/animes/$id") {
+            header("User-Agent", "YummyAnimePlayerAppV1/1.0 (Android; your.email@example.com)")
+        }.also {
+            val rawJson = it.bodyAsText()
+            Log.d("SHIKIMORI_DEBUG", "Статус ответа: ${it.status.value}")
+            Log.d("SHIKIMORI_DEBUG", "Сырой JSON от сервера: $rawJson")
+        }.body()
+    }
+
+    suspend fun getRelatedAnime(id: Int): List<ShikimoriRelatedDto> {
+        return httpClient.get("$baseUrl/api/animes/$id/related") {
+            header("User-Agent", "YummyAnimePlayerAppV1/1.0 (Android; your.email@example.com)")
         }.also {
             val rawJson = it.bodyAsText()
             Log.d("SHIKIMORI_DEBUG", "Статус ответа: ${it.status.value}")

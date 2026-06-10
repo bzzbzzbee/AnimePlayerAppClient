@@ -26,25 +26,25 @@ class MainTabsComponentImpl(
     )
 
     override fun onTabSelect(tab: MainTabsComponent.TabConfig) {
+        val activeChild = tabStack.value.active.instance
+
+        if (tab is MainTabsComponent.TabConfig.Catalog && activeChild is MainTabsComponent.TabChild.Catalog) {
+            (activeChild.component as? CatalogComponentImpl)?.resetToRoot()
+        }
+
         navigation.bringToFront(tab)
     }
 
-    private fun createTabChild(
-        config: MainTabsComponent.TabConfig, context: ComponentContext
-    ): MainTabsComponent.TabChild {
+    private fun createTabChild(config: MainTabsComponent.TabConfig, context: ComponentContext): MainTabsComponent.TabChild {
         return when (config) {
-            MainTabsComponent.TabConfig.Profile -> {
-                MainTabsComponent.TabChild.Profile(Any())
-            }
+            MainTabsComponent.TabConfig.Profile -> MainTabsComponent.TabChild.Profile(Any())
 
             MainTabsComponent.TabConfig.Catalog -> {
-                val viewModel = get<AnimeListViewModel> { parametersOf(context) }
-                MainTabsComponent.TabChild.Catalog(viewModel)
+                val catalogComponent = CatalogComponentImpl(componentContext = context)
+                MainTabsComponent.TabChild.Catalog(catalogComponent)
             }
 
-            MainTabsComponent.TabConfig.History -> {
-                MainTabsComponent.TabChild.History(Any())
-            }
+            MainTabsComponent.TabConfig.History -> MainTabsComponent.TabChild.History(Any())
         }
     }
 }

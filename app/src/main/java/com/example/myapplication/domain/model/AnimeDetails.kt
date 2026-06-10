@@ -16,11 +16,3 @@ data class AnimeDetails(
     val nextEpisodeDate: String?,
     val relatedAnime: List<RelatedAnime>
 )
-
-data class RelatedAnime(
-    val id: Int,
-    val title: String,
-    val relationType: String,
-    val year: Int,
-    val posterUrl: String?
-)

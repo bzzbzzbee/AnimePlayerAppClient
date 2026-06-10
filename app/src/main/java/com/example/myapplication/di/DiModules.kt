@@ -9,6 +9,8 @@ import com.example.myapplication.data.network.ShikimoriApiClient
 import com.example.myapplication.data.repository.AnimeRepositoryImpl
 import com.example.myapplication.data.room.AppDatabase
 import com.example.myapplication.domain.repository.AnimeRepository
+import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel
+import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModelImpl
 import com.example.myapplication.presentation.animelist.AnimeListViewModel
 import com.example.myapplication.presentation.animelist.AnimeListViewModelImpl
 import com.example.myapplication.presentation.root.RootComponent
@@ -33,6 +35,7 @@ object DiModules {
             ).build()
         }
         single { get<AppDatabase>().genreDao() }
+        single { get<AppDatabase>().authDao() }
     }
 
     val networkModule = module {
@@ -64,8 +67,16 @@ object DiModules {
             MainTabsComponentImpl(componentContext = context)
         }
 
-        factory<AnimeListViewModel> { (context: ComponentContext) ->
-            AnimeListViewModelImpl(componentContext = context, animeRepository = get())
+        factory<AnimeListViewModel> { (context: ComponentContext, onAnimeClick: (Int) -> Unit) ->
+            AnimeListViewModelImpl(
+                componentContext = context, animeRepository = get()
+            )
+        }
+
+        factory<AnimeDetailsViewModel> { (animeId: Int, context: ComponentContext, onBackClick: () -> Unit) ->
+            AnimeDetailsViewModelImpl(
+                animeId = animeId, componentContext = context, animeRepository = get()
+            )
         }
     }
 
