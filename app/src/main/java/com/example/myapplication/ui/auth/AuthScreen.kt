@@ -19,7 +19,6 @@ fun AuthScreen(viewModel: AuthViewModel) {
     val viewState by viewModel.state.collectAsState()
     var isWebPageLoading by remember { mutableStateOf(true) }
 
-    // ТУЛБАР ПОЛНОСТЬЮ УДАЛЕН. WebView теперь царит на всем экране от края до края!
     Box(modifier = Modifier.fillMaxSize()) {
 
         AndroidView(

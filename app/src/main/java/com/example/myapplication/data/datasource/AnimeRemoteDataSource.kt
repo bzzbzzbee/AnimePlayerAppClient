@@ -4,6 +4,7 @@ import com.example.myapplication.data.model.RemoteAnimeData
 import com.example.myapplication.data.model.RemoteAnimeDetails
 import com.example.myapplication.data.model.RemoteAnimeGenre
 import com.example.myapplication.data.model.RemoteRelatedAnime
+import com.example.myapplication.data.model.RemoteUserRate
 
 interface AnimeRemoteDataSource {
     suspend fun fetchAnimeList(
@@ -21,4 +22,8 @@ interface AnimeRemoteDataSource {
 
     suspend fun fetchAnimeDetails(id: Int): RemoteAnimeDetails
     suspend fun fetchRelatedAnime(id: Int): List<RemoteRelatedAnime>
+
+    suspend fun fetchAllUserRates(userId: Int): List<RemoteUserRate>
+
+    suspend fun updateUserRate(userId:Int, animeId: Int, status: String): Result<Unit>
 }

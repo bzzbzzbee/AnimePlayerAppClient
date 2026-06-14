@@ -6,5 +6,11 @@ data class Anime(
     val searchQuery: String,
     val posterUrl: String?,
     val rating: String,
-    val totalEpisodes: Int
+    val totalEpisodes: Int,
+    val userStatus: UserListStatus,
+    val releaseStatus: ReleaseStatus,
 )
+
+enum class ReleaseStatus {
+    Released, Ongoing, Anons, Unknown
+}

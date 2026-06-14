@@ -23,8 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,9 +57,9 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.myapplication.domain.model.AnimeDetails
 import com.example.myapplication.domain.model.RelatedAnime
+import com.example.myapplication.domain.model.UserListStatus
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel
 import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel.Intent
-import com.example.myapplication.presentation.animedetail.AnimeDetailsViewModel.UserListStatus
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -341,15 +342,15 @@ fun StatusButtonsBlock(
     val statusItems = listOf(
         Triple(
             UserListStatus.Planned,
-            if (currentStatus == UserListStatus.Planned) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            if (currentStatus == UserListStatus.Planned) Icons.Default.AddCircle else Icons.Default.AddCircle,
             "В планах"
         ), Triple(
             UserListStatus.Watched,
-            if (currentStatus == UserListStatus.Watched) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            if (currentStatus == UserListStatus.Watched) Icons.Default.CheckCircle else Icons.Default.CheckCircle,
             "Просмотрено"
         ), Triple(
             UserListStatus.Dropped,
-            if (currentStatus == UserListStatus.Dropped) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            if (currentStatus == UserListStatus.Dropped) Icons.Default.Delete else Icons.Default.Delete,
             "Брошено"
         )
     )

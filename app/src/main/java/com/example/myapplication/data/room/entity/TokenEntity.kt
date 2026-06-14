@@ -9,5 +9,8 @@ data class TokenEntity(
     val accessToken: String,
     val refreshToken: String,
     val createdAt: Long,
-    val expiresIn: Long
+    val expiresIn: Long,
+    val userId: Int,
+    val nickname: String,
+    val avatarUrl: String?
 )

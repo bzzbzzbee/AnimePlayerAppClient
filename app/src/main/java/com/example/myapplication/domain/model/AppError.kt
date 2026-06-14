@@ -1,11 +1,11 @@
-package com.example.myapplication.data.model
+package com.example.myapplication.domain.model
 
 sealed class AppError : Exception() {
     data object NetworkConnection : AppError() // Нет интернета / Таймаут
     data object ServerUnavailable : AppError() // Ошибка 500 / Сервер Kodik или бэкенд упал
     data object Unauthorized : AppError()      // Протух JWT-токен (нужно перелогинить)
     data object NotFound : AppError()          // Аниме удалено / Серия не найдена в торрентах
-    data class Unknown(val msg: String) : AppError() // Критическая непредвиденная ошибка
+    data class Unknown(val msg: String) : AppError()
 
 
     val localizedMessageText: String

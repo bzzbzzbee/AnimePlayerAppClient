@@ -27,12 +27,18 @@ class AuthRepositoryImpl(
         return safeApiCall {
             val tokenDto = apiClient.exchangeCodeForToken(code)
 
+            val profileDto = apiClient.getMyProfile(tokenDto.accessToken)
+
             val entity = TokenEntity(
                 accessToken = tokenDto.accessToken,
                 refreshToken = tokenDto.refreshToken,
                 createdAt = tokenDto.createdAt,
-                expiresIn = tokenDto.expiresIn
+                expiresIn = tokenDto.expiresIn,
+                userId = profileDto.id,
+                nickname = profileDto.nickname,
+                avatarUrl = profileDto.fullAvatarUrl
             )
+
             authDao.saveToken(entity)
 
             _isAuthorized.value = true

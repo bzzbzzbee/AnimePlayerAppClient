@@ -2,9 +2,10 @@ package com.example.myapplication.presentation.auth
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
-import com.example.myapplication.data.model.AppError
+import com.example.myapplication.domain.model.AppError
 import com.example.myapplication.domain.repository.AuthRepository
-import com.example.myapplication.presentation.auth.AuthViewModel.*
+import com.example.myapplication.presentation.auth.AuthViewModel.Intent
+import com.example.myapplication.presentation.auth.AuthViewModel.State
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

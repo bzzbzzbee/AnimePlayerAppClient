@@ -1,7 +1,7 @@
 package com.example.myapplication.data.repository
 
 
-import com.example.myapplication.data.model.AppError
+import com.example.myapplication.domain.model.AppError
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.client.plugins.ServerResponseException
@@ -14,20 +14,14 @@ object Util {
         } catch (e: Exception) {
             Result.failure(
                 when (e) {
-                    // Ошибки отсутствия сети (OkHttp / Ktor сетевые сбои)
                     is IOException -> AppError.NetworkConnection
-
-                    // Ошибки HTTP статусов от серверов (Kodik/Shikimori)
                     is RedirectResponseException -> AppError.Unknown("Перенаправление сервера")
                     is ClientRequestException -> when (e.response.status.value) {
                         401, 403 -> AppError.Unauthorized
                         404 -> AppError.NotFound
                         else -> AppError.Unknown("Ошибка клиента: ${e.response.status.value}")
                     }
-
-                    is ServerResponseException -> AppError.ServerUnavailable // Ошибка 500+
-
-                    // Все остальные непредвиденные системные сбои
+                    is ServerResponseException -> AppError.ServerUnavailable
                     else -> AppError.Unknown(e.localizedMessage ?: "Неизвестный сбой")
                 }
             )

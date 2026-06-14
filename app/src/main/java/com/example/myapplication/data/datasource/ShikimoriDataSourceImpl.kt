@@ -4,9 +4,11 @@ import com.example.myapplication.data.model.RemoteAnimeData
 import com.example.myapplication.data.model.RemoteAnimeDetails
 import com.example.myapplication.data.model.RemoteAnimeGenre
 import com.example.myapplication.data.model.RemoteRelatedAnime
+import com.example.myapplication.data.model.RemoteUserRate
 import com.example.myapplication.data.model.ShikimoriAnimeDto
 import com.example.myapplication.data.model.ShikimoriDetailsDto
 import com.example.myapplication.data.model.ShikimoriGenreDto
+import com.example.myapplication.data.model.ShikimoriUserRateData
 import com.example.myapplication.data.network.ShikimoriApiClient
 
 class ShikimoriDataSourceImpl(
@@ -90,6 +92,41 @@ class ShikimoriDataSourceImpl(
         }
     }
 
+    override suspend fun fetchAllUserRates(userId: Int): List<RemoteUserRate> {
+        val list = apiClient.getUserAnimeRates(userId)
+
+        return list.map { dto ->
+            RemoteUserRate(
+                anime = dto.anime.toRemoteData(),
+                status = dto.status
+            )
+        }
+    }
+
+    override suspend fun updateUserRate(userId: Int, animeId: Int, status: String): Result<Unit> {
+        return try {
+            if (status == "delete") {
+                val details = apiClient.getAnimeDetails(animeId)
+                val rateId = details.userRate?.id
+
+                if (rateId != null) {
+                    apiClient.deleteUserRate(rateId = rateId)
+                }
+            } else {
+                val requestDto = ShikimoriUserRateData(
+                    userId = userId,
+                    targetId = animeId,
+                    targetType = "Anime",
+                    status = status
+                )
+                apiClient.upsertUserRate(dto = requestDto)
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     private fun ShikimoriDetailsDto.toRemoteData(): RemoteAnimeDetails {
         return RemoteAnimeDetails(
             remoteId = id,
@@ -103,20 +140,23 @@ class ShikimoriDataSourceImpl(
             airedDate = airedOn,
             ageRating = rating,
             genresList = genres.map { it.russian },
-            descriptionText = description
+            descriptionText = description,
+            userStatus = userRate?.status
         )
     }
 
     private fun ShikimoriAnimeDto.toRemoteData(): RemoteAnimeData {
         return RemoteAnimeData(
-            remoteId = this.id,
-            origTitle = this.englishName,
-            ruTitle = this.russianName,
-            posterOriginal = this.image?.originalUrl,
-            posterPreview = this.image?.previewUrl,
-            type = this.type,
-            ratingScore = this.score,
-            episodesTotal = this.episodes
+            remoteId = id,
+            origTitle = englishName,
+            ruTitle = russianName,
+            posterOriginal = image?.originalUrl,
+            posterPreview = image?.previewUrl,
+            type = type,
+            ratingScore = score,
+            episodesTotal = episodes,
+            userStatus = userRate?.status,
+            animeStatus = status
         )
     }
 

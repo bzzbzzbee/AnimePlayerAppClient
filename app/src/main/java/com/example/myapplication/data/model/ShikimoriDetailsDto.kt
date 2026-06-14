@@ -16,7 +16,8 @@ data class ShikimoriDetailsDto(
     @SerialName("aired_on") val airedOn: String?,
     @SerialName("rating") val rating: String?,
     @SerialName("genres") val genres: List<ShikimoriGenreShortDto> = emptyList(),
-    @SerialName("description") val description: String?
+    @SerialName("description") val description: String?,
+    @SerialName("user_rate") val userRate: ShikimoriUserRateDto? = null
 )
 
 @Serializable
@@ -28,4 +29,9 @@ data class ShikimoriGenreShortDto(
 data class ShikimoriRelatedDto(
     @SerialName("relation_russian") val relationRu: String?,
     @SerialName("anime") val anime: ShikimoriAnimeDto?
+)
+
+@Serializable
+data class ShikimoriUserRateShortDto(
+    @SerialName("status") val status: String
 )

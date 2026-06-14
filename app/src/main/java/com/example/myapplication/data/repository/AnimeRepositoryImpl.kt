@@ -4,22 +4,32 @@ import com.example.myapplication.data.datasource.AnimeRemoteDataSource
 import com.example.myapplication.data.model.RemoteAnimeData
 import com.example.myapplication.data.model.RemoteAnimeDetails
 import com.example.myapplication.data.model.RemoteRelatedAnime
+import com.example.myapplication.data.model.RemoteUserRate
 import com.example.myapplication.data.repository.Util.safeApiCall
+import com.example.myapplication.data.room.dao.AuthDao
 import com.example.myapplication.data.room.dao.GenreDao
 import com.example.myapplication.data.room.entity.GenreEntity
 import com.example.myapplication.domain.model.Anime
 import com.example.myapplication.domain.model.AnimeDetails
 import com.example.myapplication.domain.model.Genre
 import com.example.myapplication.domain.model.RelatedAnime
+import com.example.myapplication.domain.model.ReleaseStatus
+import com.example.myapplication.domain.model.UserAnimeList
+import com.example.myapplication.domain.model.UserListStatus
 import com.example.myapplication.domain.repository.AnimeRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.util.concurrent.ConcurrentHashMap
 
 class AnimeRepositoryImpl(
-    private val remoteDataSource: AnimeRemoteDataSource, private val genreDao: GenreDao
+    private val remoteDataSource: AnimeRemoteDataSource,
+    private val genreDao: GenreDao,
+    private val authDao: AuthDao
 ) : AnimeRepository {
+
+    private val userRatesCache = ConcurrentHashMap<Int, String>()
 
     override suspend fun getAnimeList(
         searchQuery: String?,
@@ -32,6 +42,7 @@ class AnimeRepositoryImpl(
         order: String
     ): Result<List<Anime>> {
         return safeApiCall {
+
             val dataList = remoteDataSource.fetchAnimeList(
                 searchQuery = searchQuery,
                 page = page,
@@ -42,6 +53,11 @@ class AnimeRepositoryImpl(
                 yearTo = yearTo,
                 order = order
             )
+
+            coroutineScope {
+                getAllUserLists()
+            }
+
             dataList.map { data -> data.toDomain() }
         }
     }
@@ -71,6 +87,7 @@ class AnimeRepositoryImpl(
 
     override suspend fun getAnimeDetails(id: Int): Result<AnimeDetails> {
         return safeApiCall {
+
             coroutineScope {
                 val detailsDeferred = async { remoteDataSource.fetchAnimeDetails(id) }
                 val relatedDeferred = async { remoteDataSource.fetchRelatedAnime(id) }
@@ -82,6 +99,57 @@ class AnimeRepositoryImpl(
             }
         }
     }
+
+    override suspend fun changeAnimeStatus(
+        animeId: Int, status: UserListStatus
+    ): Result<Unit> {
+        return safeApiCall {
+
+            val statusText = when (status) {
+                UserListStatus.Planned -> "planned"
+                UserListStatus.Watched -> "completed"
+                UserListStatus.Dropped -> "dropped"
+                UserListStatus.None -> "delete"
+            }
+
+            val userId = authDao.getToken()?.userId ?: 0
+
+            remoteDataSource.updateUserRate(userId, animeId, statusText)
+        }
+    }
+
+    override suspend fun getAllUserLists(): Result<List<UserAnimeList>> {
+        return safeApiCall {
+            val token = authDao.getToken()
+
+            val list = token?.let { remoteDataSource.fetchAllUserRates(it.userId) } ?: emptyList()
+
+            userRatesCache.clear()
+
+            list.map { dto ->
+                userRatesCache[dto.anime.remoteId] = dto.status
+                dto.toDomain()
+            }
+        }
+    }
+
+    private fun String?.toUserListStatus(): UserListStatus = when (this) {
+        "planned" -> UserListStatus.Planned
+        "completed", "watched" -> UserListStatus.Watched
+        "dropped" -> UserListStatus.Dropped
+        else -> UserListStatus.None
+    }
+
+    private fun String?.toReleaseStatus(): ReleaseStatus = when (this) {
+        "released" -> ReleaseStatus.Released
+        "ongoing" -> ReleaseStatus.Ongoing
+        "anons" -> ReleaseStatus.Anons
+        else -> ReleaseStatus.Unknown
+    }
+
+    private fun RemoteUserRate.toDomain(): UserAnimeList = UserAnimeList(
+        status = status.toUserListStatus(), anime = anime.toDomain()
+    )
 
     private fun RemoteAnimeDetails.toAnimeDetails(relatedAnimes: List<RemoteRelatedAnime>): AnimeDetails {
         return AnimeDetails(
@@ -98,7 +166,9 @@ class AnimeRepositoryImpl(
             genres = genresList,
             description = descriptionText ?: "Описание отсутствует.",
             nextEpisodeDate = null,
-            relatedAnime = relatedAnimes.map { it.toRelatedAnime() })
+            relatedAnime = relatedAnimes.map { it.toRelatedAnime() },
+            userStatus = userStatus.toUserListStatus()
+        )
     }
 
     private fun RemoteRelatedAnime.toRelatedAnime(): RelatedAnime {
@@ -113,12 +183,14 @@ class AnimeRepositoryImpl(
 
     private fun RemoteAnimeData.toDomain(): Anime {
         return Anime(
-            id = this.remoteId,
-            title = this.ruTitle ?: this.origTitle,
-            searchQuery = this.origTitle,
-            posterUrl = this.posterOriginal,
-            rating = this.ratingScore ?: "0.0",
-            totalEpisodes = this.episodesTotal ?: 0
+            id = remoteId,
+            title = ruTitle ?: origTitle,
+            searchQuery = origTitle,
+            posterUrl = posterOriginal,
+            rating = ratingScore ?: "0.0",
+            totalEpisodes = episodesTotal ?: 0,
+            userStatus = userRatesCache[remoteId].toUserListStatus(),
+            releaseStatus = animeStatus.toReleaseStatus()
         )
     }
 }

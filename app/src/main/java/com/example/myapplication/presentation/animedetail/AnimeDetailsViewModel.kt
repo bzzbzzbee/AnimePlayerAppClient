@@ -1,6 +1,7 @@
 package com.example.myapplication.presentation.animedetail
 
 import com.example.myapplication.domain.model.AnimeDetails
+import com.example.myapplication.domain.model.UserListStatus
 import com.example.myapplication.presentation.root.NavEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,13 +18,6 @@ interface AnimeDetailsViewModel {
         val lastWatchedEpisode: Int? = null,
         val userListStatus: UserListStatus = UserListStatus.None
     )
-
-    sealed interface UserListStatus {
-        data object None : UserListStatus
-        data object Planned : UserListStatus
-        data object Watched : UserListStatus
-        data object Dropped : UserListStatus
-    }
 
     sealed interface Intent {
         data object LoadDetails : Intent

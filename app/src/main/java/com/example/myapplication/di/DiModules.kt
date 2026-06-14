@@ -22,7 +22,10 @@ import com.example.myapplication.presentation.root.RootComponentImpl
 import com.example.myapplication.presentation.tabs.MainTabsComponent
 import com.example.myapplication.presentation.tabs.MainTabsComponentImpl
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.auth.providers.BearerTokens
+import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -50,7 +53,23 @@ object DiModules {
                         ignoreUnknownKeys = true
                         prettyPrint = true
                         isLenient = true
+                        encodeDefaults = true
                     })
+                }
+
+                install(Auth) {
+                    bearer {
+                        loadTokens {
+                            val authRepository = get<AuthRepository>()
+                            val token = authRepository.getValidAccessToken()
+
+                            if (token != null) {
+                                BearerTokens(accessToken = token, refreshToken = "")
+                            } else {
+                                null
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -59,7 +78,7 @@ object DiModules {
     }
 
     val domainModule = module {
-        single<AnimeRepository> { AnimeRepositoryImpl(get(), get()) }
+        single<AnimeRepository> { AnimeRepositoryImpl(get(), get(), get()) }
         single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
     }
 

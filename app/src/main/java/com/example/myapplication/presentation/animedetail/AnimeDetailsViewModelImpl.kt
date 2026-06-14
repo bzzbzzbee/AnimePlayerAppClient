@@ -1,8 +1,8 @@
 package com.example.myapplication.presentation.animedetail
 
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope // Родной скоуп корутин Decompose
-import com.example.myapplication.data.model.AppError
+import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
+import com.example.myapplication.domain.model.AppError
 import com.example.myapplication.domain.repository.AnimeRepository
 import com.example.myapplication.domain.repository.AuthRepository
 import com.example.myapplication.presentation.root.NavEvent
@@ -55,7 +55,13 @@ class AnimeDetailsViewModelImpl(
                     if (!authRepository.isAuthorized.value) {
                         _navigationEvents.send(NavEvent.OpenAuthTab)
                     } else {
-                        _state.value = _state.value.copy(userListStatus = intent.status)
+                        animeRepository.changeAnimeStatus(animeId, intent.status)
+                            .onSuccess {
+                                _state.value = _state.value.copy(userListStatus = intent.status)
+                            }
+                            .onFailure {
+                                println("Не удалось обновить статус на сервере")
+                            }
                     }
                 }
             }
@@ -81,6 +87,7 @@ class AnimeDetailsViewModelImpl(
                     _state.value = _state.value.copy(
                         isLoading = false,
                         anime = details,
+                        userListStatus = details.userStatus,
                         error = null
                     )
                 }

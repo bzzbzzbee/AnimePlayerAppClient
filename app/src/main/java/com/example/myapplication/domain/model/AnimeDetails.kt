@@ -14,5 +14,6 @@ data class AnimeDetails(
     val genres: List<String>,
     val description: String,
     val nextEpisodeDate: String?,
-    val relatedAnime: List<RelatedAnime>
+    val relatedAnime: List<RelatedAnime>,
+    val userStatus: UserListStatus
 )

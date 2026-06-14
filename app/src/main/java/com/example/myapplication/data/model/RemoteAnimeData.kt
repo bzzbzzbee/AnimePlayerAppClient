@@ -8,6 +8,8 @@ data class RemoteAnimeData(
     val posterPreview: String?,
     val type: String?,
     val ratingScore: String?,
-    val episodesTotal: Int?
+    val episodesTotal: Int?,
+    val userStatus: String?,
+    val animeStatus: String?
 )
 

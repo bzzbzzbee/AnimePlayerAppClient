@@ -3,7 +3,8 @@ package com.example.myapplication.domain.repository
 import com.example.myapplication.domain.model.Anime
 import com.example.myapplication.domain.model.AnimeDetails
 import com.example.myapplication.domain.model.Genre
-import com.example.myapplication.domain.model.RelatedAnime
+import com.example.myapplication.domain.model.UserListStatus
+import com.example.myapplication.domain.model.UserAnimeList
 import kotlinx.coroutines.flow.Flow
 
 interface AnimeRepository {
@@ -24,4 +25,7 @@ interface AnimeRepository {
 
     suspend fun getAnimeDetails(id: Int): Result<AnimeDetails>
 
+    suspend fun changeAnimeStatus(animeId: Int, status: UserListStatus): Result<Unit>
+
+    suspend fun getAllUserLists(): Result<List<UserAnimeList>>
 }

@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.content.negotiation)
     implementation("io.ktor:ktor-client-okhttp:3.0.0")
+    implementation("io.ktor:ktor-client-auth:3.0.0")
 
     // Парсинг JSON и Сериализация
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.0")

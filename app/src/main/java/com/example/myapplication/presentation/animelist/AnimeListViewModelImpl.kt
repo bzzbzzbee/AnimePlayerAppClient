@@ -3,7 +3,7 @@ package com.example.myapplication.presentation.animelist
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
-import com.example.myapplication.data.model.AppError
+import com.example.myapplication.domain.model.AppError
 import com.example.myapplication.domain.repository.AnimeRepository
 import com.example.myapplication.presentation.root.NavEvent
 import kotlinx.coroutines.channels.Channel
@@ -38,6 +38,10 @@ class AnimeListViewModelImpl(
 
         scope.launch {
             animeRepository.syncGenres()
+        }
+
+        scope.launch {
+            animeRepository.getAllUserLists()
         }
 
         onIntent(AnimeListViewModel.Intent.LoadFirstPage)

@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.domain.model.Anime
+import com.example.myapplication.domain.model.ReleaseStatus
+import com.example.myapplication.domain.model.UserListStatus
 import com.example.myapplication.presentation.animelist.AnimeListViewModel
 import com.example.myapplication.presentation.animelist.AnimeListViewModel.Intent
 import com.example.myapplication.presentation.animelist.FakeAnimeListViewModel
@@ -376,10 +378,10 @@ fun FilterDropdown(selectedOption: String, options: List<String>, onSelected: (S
 @Composable
 fun CatalogSuccessWidePreview() {
     val fakeAnimeList = listOf(
-        Anime(1, "Наруто", "Naruto", "", "8.5", 220),
-        Anime(2, "Ван Пис", "One Piece", "", "8.7", 1100),
-        Anime(3, "Блич", "Bleach", "", "8.3", 366),
-        Anime(4, "Тетрадь смерти", "Death Note", "", "8.6", 37)
+        Anime(1, "Наруто", "Naruto", "", "8.5", 220, UserListStatus.Planned, ReleaseStatus.Released),
+        Anime(2, "Ван Пис", "One Piece", "", "8.7", 1100,UserListStatus.Watched, ReleaseStatus.Unknown),
+        Anime(3, "Блич", "Bleach", "", "8.3", 366,UserListStatus.None, ReleaseStatus.Anons),
+        Anime(4, "Тетрадь смерти", "Death Note", "", "8.6", 37, UserListStatus.Dropped, ReleaseStatus.Ongoing)
     )
 
     val fakeViewModel = FakeAnimeListViewModel(
@@ -397,10 +399,10 @@ fun CatalogSuccessWidePreview() {
 @Composable
 fun CatalogSuccessPhonePreview() {
     val fakeAnimeList = listOf(
-        Anime(1, "Наруто", "Naruto", "", "8.5", 220),
-        Anime(2, "Ван Пис", "One Piece", "", "8.7", 1100),
-        Anime(3, "Блич", "Bleach", "", "8.3", 366),
-        Anime(4, "Тетрадь смерти", "Death Note", "", "8.6", 37)
+        Anime(1, "Наруто", "Naruto", "", "8.5", 220, UserListStatus.Planned, ReleaseStatus.Released),
+        Anime(2, "Ван Пис", "One Piece", "", "8.7", 1100, UserListStatus.Planned, ReleaseStatus.Unknown),
+        Anime(3, "Блич", "Bleach", "", "8.3", 366, UserListStatus.Planned, ReleaseStatus.Anons),
+        Anime(4, "Тетрадь смерти", "Death Note", "", "8.6", 37, UserListStatus.Dropped, ReleaseStatus.Ongoing)
     )
 
     val fakeViewModel = FakeAnimeListViewModel(

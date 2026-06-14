@@ -11,7 +11,9 @@ data class ShikimoriAnimeDto(
     @SerialName("image") val image: ImageDto?,
     @SerialName("kind") val type: String?,
     @SerialName("score") val score: String?,
-    @SerialName("episodes") val episodes: Int?
+    @SerialName("episodes") val episodes: Int?,
+    @SerialName("status") val status: String? = null,
+    @SerialName("user_rate") val userRate: ShikimoriUserRateShortDto? = null
 )
 
 @Serializable
@@ -27,8 +29,3 @@ data class ImageDto(
             if (path.startsWith("http")) path else "https://shikimori.one$path"
         }
 }
-
-@Serializable
-data class ShikimoriResponseDto(
-    @SerialName("data") val data: List<ShikimoriAnimeDto> = emptyList()
-)

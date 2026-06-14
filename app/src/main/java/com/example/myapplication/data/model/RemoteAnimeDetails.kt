@@ -12,7 +12,8 @@ data class RemoteAnimeDetails(
     val airedDate: String?,
     val ageRating: String?,
     val genresList: List<String>,
-    val descriptionText: String?
+    val descriptionText: String?,
+    val userStatus: String?
 )
 
 data class RemoteRelatedAnime(
